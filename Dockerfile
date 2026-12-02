@@ -6,8 +6,11 @@ ARG CADDY_VERSION=2.11.9
 
 FROM caddy:${CADDY_VERSION}-builder AS builder
 
+# caddy-docker-proxy ref: release tag (default) or branch/sha for experiments
+ARG CDP_REF=v2.13.1
+
 RUN xcaddy build \
-    --with github.com/lucaslorentz/caddy-docker-proxy/v2 \
+    --with github.com/lucaslorentz/caddy-docker-proxy/v2@${CDP_REF} \
     --with github.com/caddy-dns/cloudflare
 
 FROM caddy:${CADDY_VERSION}-alpine
