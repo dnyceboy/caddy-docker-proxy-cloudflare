@@ -3,11 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      cdp_ref:
-        description: 'caddy-docker-proxy ref (tag/branch/sha); non-default refs build edge-<ref> tag only'
-        required: false
-        default: v2.13.1
   schedule:
     - cron: '17 6 * * 1'   # weekly: picks up upstream plugin releases
 permissions:
@@ -30,11 +25,8 @@ jobs:
         with:
           push: true
           tags: |
-            ${{ (github.event_name != 'workflow_dispatch' || inputs.cdp_ref == 'v2.13.1') && format('{0}:latest', env.IMAGE) || '' }}
-            ${{ (github.event_name != 'workflow_dispatch' || inputs.cdp_ref == 'v2.13.1') && format('{0}:caddy-2.11.9', env.IMAGE) || '' }}
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:caddy-2.11.9
             ${{ env.IMAGE }}:${{ github.sha }}
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.cdp_ref != 'v2.13.1') && format('{0}:edge-{1}', env.IMAGE, inputs.cdp_ref) || '' }}
-          build-args: |
-            CDP_REF=${{ inputs.cdp_ref || 'v2.13.1' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
